@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MovieFlix - Watch the Best Movies</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #0f0f0f;
+      color: #fff;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+      padding: 16px 80px;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: bold;
+      color: #e50914;
+    }
+
+    .search-bar {
+      display: flex;
+      background: rgba(255,255,255,0.2);
+      border-radius: 30px;
+      padding: 8px 16px;
+      width: 400px;
+    }
+
+    .search-bar input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      width: 100%;
+      font-size: 16px;
+      padding: 0 16px;
+    }
+
+    .search-bar i {
+      color: #aaa;
+    }
+
+    main {
+      padding-top: 100px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 80px;
+    }
+
+    .filters {
+      margin-bottom: 32px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    select, button {
+      padding: 11px 19px;
+      border-radius: 30px;
+      border: none;
+      background: #333;
+      color: white;
+      cursor: pointer;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 32px;
+      margin-top: 32px;
+    }
+
+    .movie-card {
+      background: #1a1a1a;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 30px rgba(0,0,0,0.6);
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 370px;
+      object-fit: cover;
+    }
+
+    .movie-info {
+      padding: 16px;
+    }
+
+    .movie-title {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .movie-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #aaa;
+    }
+
+    .rating {
+      color: #e50914;
+      font-weight: bold;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: #141414;
+      max-width: 900px;
+      width: 90%;
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+      animation: modalShow 0.4s ease;
+    }
+
+    @keyframes modalShow {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      height: 400px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .modal-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 150px;
+      background: linear-gradient(transparent, #141414);
+    }
+
+    .close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 32px;
+      cursor: pointer;
+      color: white;
+      background: rgba(0,0,0,0.6);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .modal-body {
+      padding: 32px;
+    }
+
+    .modal-title {
+      font-size: 40px;
+      margin-bottom: 16px;
+    }
+
+    .modal-info {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: #333;
+      padding: 6px 13px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+
+    .overview {
+      line-height: 1.8;
+      color: #ccc;
+      font-size: 18px;
+    }
+
+    @media (max-width: 768px) {
+      .search-bar {
+        width: 100%;
+        max-width: 300px;
+      }
+
+      .modal-title {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav>
+      <div class="logo">MovieFlix</div>
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search movies..." />
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="filters">
+      <h2>Browse Movies</h2>
+      <select id="genreFilter">
+        <option value="all">All Genres</option>
+        <option value="action">Action</option>
+        <option value="comedy">Comedy</option>
+        <option value="drama">Drama</option>
+        <option value="horror">Horror</option>
+        <option value="sci-fi">Sci-Fi</option>
+        <option value="romance">Romance</option>
+      </select>
+    </div>
+
+    <div class="movie-grid" id="movieGrid">
+      <!-- Movies will be injected here by JavaScript -->
+    </div>
+  </main>
+
+  <!-- Movie Detail Modal -->
+  <div class="modal" id="movieModal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">×</span>
+      <div class="modal-header" id="modalHeader"></div>
+      <div class="modal-body">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-info">
+          <span class="tag" id="modalYear"></span>
+          <span class="tag" id="modalRating"></span>
+          <span class="tag" id="modalGenre"></span>
+          <span class="tag" id="modalDuration"></span>
+        </div>
+        <p class="overview" id="modalOverview"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const movies = [
+      { id: 1, title: "Inception", year: 2010, rating: 8.8, genre: "sci-fi", duration: "148 min", overview: "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.", poster: "https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg" },
+      { id: 2, title: "The Dark Knight", year: 2008, rating: 9.0, genre: "action", duration: "152 min", overview: "When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests.", poster: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg" },
+      { id: 3, title: "Interstellar", year: 2014, rating: 8.6, genre: "sci-fi", duration: "169 min", overview: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.", poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg" },
+      { id: 4, title: "Pulp Fiction", year: 1994, rating: 8.9, genre: "drama", duration: "154 min", overview: "The lives of two mob hitmen, a boxer, a gangster and his wife intertwine in four tales of violence and redemption.", poster: "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg" },
+      { id: 5, title: "The Matrix", year: 1999, rating: 8.7, genre: "sci-fi", duration: "136 min", overview: "A computer hacker learns from mysterious rebels about the true nature of his reality and his role in the war against its controllers.", poster: "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg" },
+      { id: 6, title: "Deadpool", year: 2016, rating: 8.0, genre: "action", duration: "108 min", overview: "A wisecracking mercenary gets experimented on and becomes immortal but ugly, and sets out to track down the man who ruined his looks.", poster: "https://image.tmdb.org/t/p/w500/yGSxMiF0cYuAiyuve5DA6bnWEOI.jpg" },
+      { id: 7, title: "Parasite", year: 2019, rating: 8.5, genre: "drama", duration: "132 min", overview: "Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.", poster: "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg" },
+      { id: 8, title: "Joker", year: 2019, rating: 8.4, genre: "drama", duration: "122 min", overview: "During the 1980s, a failed stand-up comedian is driven insane and turns to a life of crime and chaos in Gotham City.", poster: "https://image.tmdb.org/t/p/w500/udDclJoHjfjb4ijseaYkyBrDtu.jpg" },
+    ];
+
+    const movieGrid = document.getElementById('movieGrid');
+    const searchInput = document.getElementById('searchInput');
+    const genreFilter = document.getElementById('genreFilter');
+    const modal = document.getElementById('movieModal');
+    const closeModal = document.getElementById('closeModal');
+
+    function renderMovies(movieList) {
+      movieGrid.innerHTML = '';
+      movieList.forEach(movie => {
+        const card = document.createElement('div');
+        card.classList.add('movie-card');
+        card.innerHTML = `
+          <img src="${movie.poster}" alt="${movie.title}">
+          <div class="movie-info">
+            <h3 class="movie-title">${movie.title}</h3>
+            <div class="movie-meta">
+              <span>${movie.year}</span>
+              <span class="rating">★ ${movie.rating}</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => openModal(movie));
+        movieGrid.appendChild(card);
+      });
+    }
+
+    function openModal(movie) {
+      document.getElementById('modalTitle').textContent = movie.title;
+      document.getElementById('modalYear').textContent = movie.year;
+      document.getElementById('modalRating').textContent = `★ ${movie.rating}`;
+      document.getElementById('modalGenre').textContent = movie.genre.toUpperCase();
+      document.getElementById('modalDuration').textContent = movie.duration;
+      document.getElementById('modalOverview').textContent = movie.overview;
+      document.getElementById('modalHeader').style.backgroundImage = `url(${movie.poster})`;
+
+      modal.style.display = 'flex';
+    }
+
+    closeModal.addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+
+    searchInput.addEventListener('input', filterMovies);
+    genreFilter.addEventListener('change', filterMovies);
+
+    function filterMovies() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const selectedGenre = genreFilter.value;
+
+      const filtered = movies.filter(movie => {
+        const matchesSearch = movie.title.toLowerCase().includes(searchTerm);
+        const matchesGenre = selectedGenre === 'all' || movie.genre === selectedGenre;
+        return matchesSearch && matchesGenre;
+      });
+
+      renderMovies(filtered);
+    }
+
+    renderMovies(movies);
+  </script>
+</body>
+</html>
